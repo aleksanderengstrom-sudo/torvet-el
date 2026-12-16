@@ -3,212 +3,1068 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <meta name="referrer" content="no-referrer" />
-  <title>Torvet i Trondheim – Teknisk Infrastruktur &amp; Skapkort</title>
+  <title>Torvet i Trondheim – Skapkort &amp; El-uttak | Trondheim kommune</title>
   <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --sky: #0284c7;
+      --sky-light: #e0f2fe;
+      --rose: #dc2626;
+      --rose-light: #fef2f2;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --emerald: #059669;
+      --emerald-light: #ecfdf5;
+    }
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      background-color: #0f172a;
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      color: #f8fafc;
+      -webkit-font-smoothing: antialiased;
     }
-    #app-frame {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-      background: #edf1f5;
-      z-index: 1;
-    }
-    #splash {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.97);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
-      transition: opacity 0.32s ease, visibility 0.32s ease;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
     }
-    #splash.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
-    .card {
-      width: 100%;
-      max-width: 360px;
-      background: #ffffff;
-      color: #0f172a;
-      border-radius: 18px;
-      padding: 22px 20px;
-      text-align: center;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
-    }
-    .logo {
-      height: 36px;
+    .brand img {
+      height: 30px;
       width: auto;
-      max-width: 100%;
       object-fit: contain;
       display: block;
-      margin: 0 auto 14px auto;
+      flex-shrink: 0;
     }
-    .badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 9999px;
-      background: #0284c7;
-      color: #ffffff;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      margin-bottom: 8px;
-    }
-    .title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #0f172a;
-      margin: 0 0 6px 0;
-    }
-    .sub {
+    .brand-txt {
       font-size: 12.5px;
-      color: #475569;
-      margin: 0 0 16px 0;
-      line-height: 1.4;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-left: 1px solid var(--border);
+      padding-left: 10px;
     }
-    .spinner {
-      width: 28px;
-      height: 28px;
-      margin: 0 auto;
-      border: 3px solid #e2e8f0;
-      border-top-color: #0284c7;
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
+    @media (max-width: 480px) {
+      .brand-txt { display: none; }
     }
-    .fallback {
-      margin-top: 14px;
-      display: none;
-      font-size: 11.5px;
-      color: #64748b;
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
-    .fallback a {
-      color: #0284c7;
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 12px;
       font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       text-decoration: none;
     }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    .btn-sm.active {
+      background: var(--sky);
+      color: #ffffff;
+      border-color: var(--sky);
     }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 12px 36px 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 840px) {
+      .container {
+        grid-template-columns: 420px 1fr;
+        align-items: start;
+      }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .card-hdr {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 14px 16px;
+    }
+    .pill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .id-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 3px 11px;
+      border-radius: 8px;
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .cat-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .obj-title {
+      margin: 9px 0 4px 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .obj-loc {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin: 0;
+    }
+    .card-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .gps-banner {
+      display: none;
+      background: var(--sky-light);
+      border: 1px solid #7dd3fc;
+      color: #0369a1;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .warn-banner {
+      background: var(--rose-light);
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+    .info-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+    }
+    .info-val {
+      margin-top: 3px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-word;
+    }
+    .section-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #334155;
+      margin: 0 0 7px 0;
+    }
+    .clean-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #1e293b;
+    }
+    .clean-list li { margin-bottom: 4px; }
+    .rules-box {
+      background: var(--amber-light);
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .rules-box .section-title { color: #92400e; }
+    .btn-primary {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: opacity 0.15s;
+    }
+    .btn-primary:active { opacity: 0.85; }
+    .btn-danger {
+      background: var(--rose);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.24);
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .report-panel {
+      display: none;
+      background: var(--rose-light);
+      border: 1px solid #fda4af;
+      border-radius: 12px;
+      padding: 12px;
+      gap: 9px;
+      flex-direction: column;
+    }
+    .report-panel.open { display: flex; }
+    .inp {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 11px;
+      font-size: 16px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .inp:focus {
+      outline: 2px solid var(--sky);
+      border-color: var(--sky);
+    }
+    .ok-panel {
+      display: none;
+      background: var(--emerald-light);
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    /* Interaktivt 2D Torvet-kart */
+    .map-toolbar {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+    }
+    .search-inp {
+      flex: 1 1 180px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 14px;
+      background: #ffffff;
+    }
+    .filter-row {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 8px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .map-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1.02;
+      max-height: 540px;
+      background: #e2e8f0;
+      overflow: hidden;
+      touch-action: pan-x pan-y;
+    }
+    #torvet-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+    .map-zoom-btns {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .z-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.95);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    @keyframes pulseRing {
+      0% { r: 3.2; opacity: 0.95; }
+      100% { r: 8.5; opacity: 0; }
+    }
+    .sel-pulse {
+      animation: pulseRing 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    details.faq {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #ffffff;
+    }
+    details.faq summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
   </style>
 </head>
 <body>
-  <div id="splash">
-    <div class="card">
-      <img class="logo" src="data:image/png;base64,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" alt="Trondheim kommune – Tråanten tjïelte" />
-      <div id="obj-badge" class="badge">TORVET</div>
-      <h1 id="splash-title" class="title">Åpner teknisk skapkort...</h1>
-      <p class="sub">Torvet i Trondheim – El-fordelinger, brukerveiledning og feilmelding</p>
-      <div class="spinner" aria-label="Laster"></div>
-      <div id="fallback-box" class="fallback">
-        Tar det lang tid? <a id="fallback-link" href="#" rel="noreferrer">Åpne direkte her</a>
+  <header class="topbar">
+    <div class="brand">
+      <img src="data:image/png;base64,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" alt="Trondheim kommune – Tråanten tjïelte" />
+      <span class="brand-txt">Torvet i Trondheim – Strøm- og torguttak</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="btn-gps" class="btn-sm" title="Vis din posisjon og avstand på Torvet">📍 GPS</button>
+      <button type="button" id="btn-scan" class="btn-sm" title="Skann en annen QR-etikett">📷 Skann</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VENSTRE / ØVERST: AKTIVT SKAPKORT FOR SKANNET ELEMENT -->
+    <section class="card" id="skap-card">
+      <div class="card-hdr" id="hdr-box">
+        <div class="pill-row">
+          <span class="id-badge" id="ui-id">AK-2</span>
+          <span class="cat-tag" id="ui-cat">Arrangementskum</span>
+        </div>
+        <h1 class="obj-title" id="ui-name">Arrangementskum 2 (Øst for Soluret)</h1>
+        <p class="obj-loc" id="ui-loc">📍 Rett øst for Soluret</p>
       </div>
+
+      <div class="card-body">
+        <div id="ui-gps-dist" class="gps-banner"></div>
+        <div id="ui-warn-box" class="warn-banner" style="display:none;"></div>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <div class="info-lbl">Kapasitet / Effekt</div>
+            <div class="info-val" id="ui-cap">-</div>
+          </div>
+          <div class="info-box">
+            <div class="info-lbl">Kurs / Sikret i</div>
+            <div class="info-val" id="ui-circuit">-</div>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <h2 class="section-title">Uttak &amp; Bestykning</h2>
+          <ul class="clean-list" id="ui-outlets"></ul>
+          <div style="margin-top:8px;font-size:11.5px;color:#475569;" id="ui-access"></div>
+        </div>
+
+        <div class="rules-box">
+          <h2 class="section-title">Sikkerhetskrav for leietaker</h2>
+          <ul class="clean-list" id="ui-rules"></ul>
+        </div>
+
+        <details class="faq">
+          <summary>⚡ Strømbortfall? Se 3-trinns sjekkliste før du melder feil</summary>
+          <ol class="clean-list" style="margin-top:8px;">
+            <li><strong>Sjekk eget utstyr:</strong> Koble fra sist tilkoblede apparat/skjøteledning (ofte årsak til utløst 30 mA jordfeilvern eller overlast).</li>
+            <li><strong>Sikring i skap vs. kum:</strong> I låsbare skap kan sikring forsøkes vippet opp <em>én</em> gang etter frakobling. I kummer i bakken skal sikring ikke betjenes av leietaker.</li>
+            <li><strong>Meld fra til kommunen:</strong> Ved gjentatt utløsning eller strømløs tilførsel – send feilmelding under eller kontakt Arrangementsansvarlig i Trondheim kommune. Leietakere har aldri adgang til kulvert.</li>
+          </ol>
+        </details>
+
+        <!-- FEILMELDINGSSKJEMA -->
+        <button type="button" id="btn-toggle-report" class="btn-primary btn-danger">
+          🚨 Meld feil eller skade på <span id="btn-rep-id">dette punktet</span>
+        </button>
+
+        <div id="report-panel" class="report-panel">
+          <div style="font-size:13px;font-weight:700;color:#991b1b;">Meld feil til Trondheim kommune / Bydrift</div>
+          <textarea id="rep-desc" rows="2" class="inp" placeholder="Beskriv feilen (f.eks. Strømløst uttak / Skadet lokk eller kontakt)..."></textarea>
+          <input id="rep-who" type="text" class="inp" placeholder="Ditt navn / bod / telefonnummer *" />
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <label class="btn-sm" style="background:#ffffff;">
+              <span>📷 Legg ved bilde (valgfritt)</span>
+              <input id="rep-photo" type="file" accept="image/*" capture="environment" style="display:none;" />
+            </label>
+            <span id="rep-photo-lbl" style="font-size:11.5px;color:#475569;"></span>
+          </div>
+          <button type="button" id="btn-send-report" class="btn-primary btn-danger">Send feilmelding</button>
+        </div>
+
+        <div id="report-ok" class="ok-panel"></div>
+
+        <a href="https://sites.google.com/trondheim.kommune.no/torvet-internkontroll/main" target="_blank" rel="noopener" class="btn-outline">
+          🔒 Intern 3D-portal (Ansatte / Fagpersonell) &nearr;
+        </a>
+      </div>
+    </section>
+
+    <!-- HØYRE / UNDER: INTERAKTIVT 2D-OVERSIKTSKART OVER TORVET -->
+    <section class="card">
+      <div class="map-toolbar">
+        <input id="map-search" type="search" class="search-inp" placeholder="Søk skap, M19, D3, AK-2, P23..." />
+        <button type="button" id="btn-center-sel" class="btn-sm">🎯 Sentrer</button>
+      </div>
+      <div class="filter-row" id="cat-chips">
+        <button type="button" data-cat="all" class="chip active">Alle (98)</button>
+        <button type="button" data-cat="granitt" class="chip">Granittmøbel M1–21</button>
+        <button type="button" data-cat="skap" class="chip">Gateløp D1–11</button>
+        <button type="button" data-cat="kum" class="chip">Kummer (AK / U / MK)</button>
+        <button type="button" data-cat="powerlock" class="chip">Powerlock</button>
+        <button type="button" data-cat="parasol" class="chip">Parasoller P1–43</button>
+      </div>
+      <div class="map-stage" id="map-stage">
+        <svg id="torvet-svg" viewBox="-95 -92 210 185" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="map-zoom-btns">
+          <button type="button" id="z-in" class="z-btn" title="Zoom inn">+</button>
+          <button type="button" id="z-out" class="z-btn" title="Zoom ut">&minus;</button>
+          <button type="button" id="z-reset" class="z-btn" style="font-size:13px;" title="Vis hele Torvet">🗺</button>
+        </div>
+      </div>
+      <div style="padding:9px 13px;font-size:11.5px;color:#475569;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span>Trykk på et punkt i kartet for å se uttak og effektgrense</span>
+        <span style="font-family:monospace;font-weight:700;color:#0284c7;">▲ NORD</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- KAMERA QR-SKANNER MODAL -->
+  <div id="qr-modal" class="modal-bg">
+    <div class="card" style="width:100%;max-width:360px;padding:16px;background:#0f172a;color:#fff;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:13px;">📷 Skann QR-etikett på skap</strong>
+        <button type="button" id="qr-close" class="btn-sm">Lukk</button>
+      </div>
+      <video id="qr-video" autoplay playsinline muted style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;background:#000;"></video>
+      <p style="font-size:11.5px;color:#cbd5e1;text-align:center;margin:10px 0 0 0;">Eller velg skap direkte i søkefeltet på kartet</p>
     </div>
   </div>
 
   <script>
-    (function () {
-      'use strict';
+  (function () {
+    'use strict';
 
-      // =======================================================================
-      // KONFIGURASJON: Oppdater KUN denne adressen ved evt. ny Apps Script-URL.
-      // Fysiske QR-etiketter på Torvet trenger da ALDRI å skrives ut på nytt!
-      // =======================================================================
-      var APPS_SCRIPT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbzkl6ncKyXJOK57PkU5iCfRexLK9Tqomy5QSaNV6ckIGdAkNd79lH2fGsJHogE6Ic5nMg/exec';
+    // Valgfri sky-endepunkt og fallback vakt-e-post ved feilmelding:
+    var APPS_SCRIPT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbzkl6ncKyXJOK57PkU5iCfRexLK9Tqomy5QSaNV6ckIGdAkNd79lH2fGsJHogE6Ic5nMg/exec';
+    var FALLBACK_ALERT_EMAIL = 'bydrift.postmottak@trondheim.kommune.no';
 
-      function normalizeExecUrl(raw) {
-        return String(raw || '')
-          .trim()
-          .replace(/\/a\/macros\/[^/]+\/s\//, '/macros/s/')
-          .replace(/\/a\/[^/]+\/macros\/s\//, '/macros/s/')
-          .replace(/\/macros\/u\/\d+\/s\//, '/macros/s/')
-          .replace(/[?#].*$/, '');
-      }
+    var OBJECTS = [{"id": "M1", "name": "El.fordeling i granittmøbel nr. 1 (M1)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": -34.0, "z": 33.7, "circuit": "433.101.231", "loc": "Kantsone 1 (Vest, sør for Torvscenen)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M2", "name": "El.fordeling i granittmøbel nr. 2 (M2)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": -34.0, "z": 8.2, "circuit": "433.101.232", "loc": "Kantsone 2 (Vest ved Kongens g. V)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M3", "name": "El.fordeling i granittmøbel nr. 3 (M3)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": -34.0, "z": -24.3, "circuit": "433.101.233", "loc": "Kantsone 3 (NV sør)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M4", "name": "El.fordeling i granittmøbel nr. 4 (M4)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": -34.0, "z": -32.8, "circuit": "433.101.234", "loc": "Kantsone 4 (NV midt)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M5", "name": "El.fordeling i granittmøbel nr. 5 (M5)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": -34.0, "z": -41.8, "circuit": "433.101.235", "loc": "Kantsone 5 (NV hjørne)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M6", "name": "El.fordeling i granittmøbel nr. 6 (M6)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": -19.7, "z": -40.5, "circuit": "433.102.231", "loc": "Kantsone 6 (NV ved Munkegata N)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M7", "name": "El.fordeling i granittmøbel nr. 7 (M7)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": 1.3, "z": -41.0, "circuit": "433.102.232", "loc": "Kantsone 7 (Nord øst for Munkegata N)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M8", "name": "El.fordeling i granittmøbel nr. 8 (M8)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": 12.3, "z": -41.0, "circuit": "433.102.233", "loc": "Kantsone 8 (Nord midt-vest)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M9", "name": "El.fordeling i granittmøbel nr. 9 (M9)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": 23.3, "z": -41.0, "circuit": "433.102.234", "loc": "Kantsone 9 (Nord midt-øst)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M10", "name": "El.fordeling i granittmøbel nr. 10 (M10)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": 34.3, "z": -41.0, "circuit": "433.102.235", "loc": "Kantsone 10 (NØ nord)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M11", "name": "El.fordeling i granittmøbel nr. 11 (M11)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": 40.0, "z": -31.7, "circuit": "433.103.231", "loc": "Kantsone 11 (Øst NØ ved Sommergården)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M13", "name": "El.fordeling i granittmøbel nr. 13 (M13)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": 40.0, "z": -12.2, "circuit": "433.103.232", "loc": "Kantsone 13 (Øst ved Kongens g. Ø nord)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M14", "name": "El.fordeling i granittmøbel nr. 14 (M14)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": 40.0, "z": 11.1, "circuit": "433.103.233", "loc": "Kantsone 14 (Øst ved Kongens g. Ø sør)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M15", "name": "El.fordeling i granittmøbel nr. 15 (M15)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": 40.0, "z": 21.3, "circuit": "433.103.234", "loc": "Kantsone 15 (SØ nordvest for Teknisk rom Øst)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M16", "name": "El.fordeling i granittmøbel nr. 16 (M16)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": 40.0, "z": 37.8, "circuit": "433.103.235", "loc": "Kantsone 16 (SØ sør)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M17", "name": "El.fordeling i granittmøbel nr. 17 (M17)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": 29.7, "z": 44.5, "circuit": "433.104.231", "loc": "Kantsone 17 (Sør SØ)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M18", "name": "El.fordeling i granittmøbel nr. 18 (M18)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": 19.2, "z": 44.5, "circuit": "433.104.232", "loc": "Kantsone 18 (Sør øst for Munkegata S)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M19", "name": "El.fordeling i granittmøbel nr. 19 (M19)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": -13.8, "z": 44.5, "circuit": "433.104.233", "loc": "Kantsone 19 (Sør vest for Munkegata S)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M20", "name": "El.fordeling i granittmøbel nr. 20 (M20)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": -24.3, "z": 44.5, "circuit": "433.104.234", "loc": "Kantsone 20 (Sør midt ved Forenedebygget)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "M21", "name": "El.fordeling i granittmøbel nr. 21 (M21)", "cat": "granitt", "catLabel": "Granittmøbel-uttak", "color": "#dc2626", "x": -34.8, "z": 44.5, "circuit": "433.104.235", "loc": "Kantsone 21 (Sør SV ved Forenedebygget)", "cap": "1x 32A 3-fas + 2x 16A 1-fas + 2x Data (RJ45)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 32A 3-fas rundstift / CEE (400V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "D1", "name": "Strøm- og nettskap 1 (D1 – Stolpe 1)", "cat": "skap", "catLabel": "Strøm- og nettskap i gateløp", "color": "#f97316", "x": -60.0, "z": 6.5, "circuit": "433.101.261", "loc": "Kongens gate Vest sør (Stolpe 1)", "cap": "1x 32A 3-fas, 1x 16A 3-fas, 3x 16A 1-fas, 2x Data", "outlets": ["1x 32A 3-fas CEE (400V)", "1x 16A 3-fas CEE (400V)", "3x 16A 1-fas stikkontakt (230V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "D2", "name": "Strøm- og nettskap 2 (D2 – Stolpe 2)", "cat": "skap", "catLabel": "Strøm- og nettskap i gateløp", "color": "#f97316", "x": -62.0, "z": -10.5, "circuit": "433.101.262", "loc": "Kongens gate Vest nord (Stolpe 2)", "cap": "1x 32A 3-fas, 1x 16A 3-fas, 3x 16A 1-fas, 2x Data", "outlets": ["1x 32A 3-fas CEE (400V)", "1x 16A 3-fas CEE (400V)", "3x 16A 1-fas stikkontakt (230V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "D3", "name": "Strøm- og nettskap 3 (D3 – Stolpe 3)", "cat": "skap", "catLabel": "Strøm- og nettskap i gateløp", "color": "#f97316", "x": -32.0, "z": -66.0, "circuit": "433.102.261", "loc": "Munkegata Nord-Vest (Stolpe 3)", "cap": "1x 32A 3-fas, 1x 16A 3-fas, 3x 16A 1-fas, 2x Data", "outlets": ["1x 32A 3-fas CEE (400V)", "1x 16A 3-fas CEE (400V)", "3x 16A 1-fas stikkontakt (230V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "D4", "name": "Strøm- og nettskap 4 (D4 – Stolpe 4)", "cat": "skap", "catLabel": "Strøm- og nettskap i gateløp", "color": "#f97316", "x": -10.0, "z": -66.0, "circuit": "433.102.262", "loc": "Munkegata Nord-Øst (Stolpe 4)", "cap": "1x 32A 3-fas, 1x 16A 3-fas, 3x 16A 1-fas, 2x Data", "outlets": ["1x 32A 3-fas CEE (400V)", "1x 16A 3-fas CEE (400V)", "3x 16A 1-fas stikkontakt (230V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "D5", "name": "Strøm- og nettskap 5 (D5 – Stolpe 5)", "cat": "skap", "catLabel": "Strøm- og nettskap i gateløp", "color": "#f97316", "x": 64.0, "z": -10.5, "circuit": "433.103.261", "loc": "Kongens gate Nord-Øst indre (Stolpe 5)", "cap": "1x 32A 3-fas, 1x 16A 3-fas, 3x 16A 1-fas, 2x Data", "outlets": ["1x 32A 3-fas CEE (400V)", "1x 16A 3-fas CEE (400V)", "3x 16A 1-fas stikkontakt (230V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "D6", "name": "Strøm- og nettskap 6 (D6 – Stolpe 6)", "cat": "skap", "catLabel": "Strøm- og nettskap i gateløp", "color": "#f97316", "x": 79.0, "z": -10.5, "circuit": "433.103.262", "loc": "Kongens gate Nord-Øst midtre (Stolpe 6)", "cap": "1x 32A 3-fas, 1x 16A 3-fas, 3x 16A 1-fas, 2x Data", "outlets": ["1x 32A 3-fas CEE (400V)", "1x 16A 3-fas CEE (400V)", "3x 16A 1-fas stikkontakt (230V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "D7", "name": "Strøm- og nettskap 7 (D7 – Stolpe 7)", "cat": "skap", "catLabel": "Strøm- og nettskap i gateløp", "color": "#f97316", "x": 94.0, "z": -10.5, "circuit": "433.103.263", "loc": "Kongens gate Nord-Øst ytre mot Nordre g. (Stolpe 7)", "cap": "1x 32A 3-fas, 1x 16A 3-fas, 3x 16A 1-fas, 2x Data", "outlets": ["1x 32A 3-fas CEE (400V)", "1x 16A 3-fas CEE (400V)", "3x 16A 1-fas stikkontakt (230V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "D8", "name": "Strøm- og nettskap 8 (D8 – Stolpe 8)", "cat": "skap", "catLabel": "Strøm- og nettskap i gateløp", "color": "#f97316", "x": 64.0, "z": 2.5, "circuit": "433.103.264", "loc": "Kongens gate Sør-Øst indre (Stolpe 8)", "cap": "1x 32A 3-fas, 1x 16A 3-fas, 3x 16A 1-fas, 2x Data", "outlets": ["1x 32A 3-fas CEE (400V)", "1x 16A 3-fas CEE (400V)", "3x 16A 1-fas stikkontakt (230V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "D9", "name": "Strøm- og nettskap 9 (D9 – Stolpe 9)", "cat": "skap", "catLabel": "Strøm- og nettskap i gateløp", "color": "#f97316", "x": 79.0, "z": 2.5, "circuit": "433.103.265", "loc": "Kongens gate Sør-Øst midtre (Stolpe 9)", "cap": "1x 32A 3-fas, 1x 16A 3-fas, 3x 16A 1-fas, 2x Data", "outlets": ["1x 32A 3-fas CEE (400V)", "1x 16A 3-fas CEE (400V)", "3x 16A 1-fas stikkontakt (230V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "D10", "name": "Strøm- og nettskap 10 (D10 – Stolpe 10)", "cat": "skap", "catLabel": "Strøm- og nettskap i gateløp", "color": "#f97316", "x": 3.5, "z": 68.0, "circuit": "433.104.261", "loc": "Munkegata Sør-Vest øst for Forenedebygget (Stolpe 10)", "cap": "1x 32A 3-fas, 1x 16A 3-fas, 3x 16A 1-fas, 2x Data", "outlets": ["1x 32A 3-fas CEE (400V)", "1x 16A 3-fas CEE (400V)", "3x 16A 1-fas stikkontakt (230V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "D11", "name": "Strøm- og nettskap 11 (D11 – Stolpe 11)", "cat": "skap", "catLabel": "Strøm- og nettskap i gateløp", "color": "#f97316", "x": 20.5, "z": 68.0, "circuit": "433.104.262", "loc": "Munkegata Sør-Øst vest for Matzowgården (Stolpe 11)", "cap": "1x 32A 3-fas, 1x 16A 3-fas, 3x 16A 1-fas, 2x Data", "outlets": ["1x 32A 3-fas CEE (400V)", "1x 16A 3-fas CEE (400V)", "3x 16A 1-fas stikkontakt (230V)", "2x Datauttak (RJ45)"], "access": "iLoq-lås (tildeles via Eierskapsenheten / Arrangementsansvarlig)"}, {"id": "UE002", "name": "Powerlock-kum Nord-Vest (UE002)", "cat": "powerlock", "catLabel": "Powerlock Høyeffektskum (2x 400A)", "color": "#ec4899", "x": -26.8, "z": -37.5, "circuit": "2x 400A 3-fas (434.002)", "loc": "Nord-Vest på torgflaten ved Munkegata N", "cap": "MAKS 250 kW totalt (400V / 2x 400A Powerlock)", "outlets": ["2x 400A 3-fas Powerlock-uttak (maks 250 kW samlet)", "Fiberuttak for arrangement", "Trekkerør 2x Ø150mm føringsvei"], "access": "KUN autorisert elektropersonell (FEK § 5–10). Bestilles senest 14 dager før."}, {"id": "UE001", "name": "Powerlock-kum Sør-Øst (UE001)", "cat": "powerlock", "catLabel": "Powerlock Høyeffektskum (2x 400A)", "color": "#ec4899", "x": 42.9, "z": 22.6, "circuit": "2x 400A 3-fas (434.003)", "loc": "Østre belte ved Hornemansgården / Kantsone 15", "cap": "MAKS 250 kW totalt (400V / 2x 400A Powerlock)", "outlets": ["2x 400A 3-fas Powerlock-uttak (maks 250 kW samlet)", "Fiberuttak for arrangement", "Trekkerør 2x Ø150mm føringsvei"], "access": "KUN autorisert elektropersonell (FEK § 5–10). Bestilles senest 14 dager før."}, {"id": "SCENE-STYR", "name": "Betjeningsskap Torvscenen (Søyle)", "cat": "powerlock", "catLabel": "Styringsboks Torvscene", "color": "#0ea5e9", "x": -29.9, "z": 23.3, "circuit": "Styring Powerlock & Scenelys", "loc": "Innfelt i bæresøyle på Torvscenen", "cap": "Kun betjening / lysscenarier (autorisert personell)", "outlets": ["Betjeningspanel for arrangementslys på Torvet", "Overordnet styring for autorisert personell"], "access": "Kun autorisert personell med tildelt adgang"}, {"id": "U1", "name": "Arrangement- og uteserveringskum U1 (NV)", "cat": "kum", "catLabel": "Arrangement- og uteserveringskum", "color": "#2563eb", "x": -29.0, "z": -24.5, "circuit": "433.101.211", "loc": "NV innenfor Kantsone 3", "cap": "2x 16A 1-fas (MAKS 10 kW samlet) + Vann/Avløp", "outlets": ["2x 16A 1-fas stikkontakt", "Vann- og avløpstilkobling + drikkerør", "Områdesikring: Sikrer Parasoll P1–P3"], "access": "Kum i torgdekke – ved utløst sikring i kum, kontakt Bydrift / Arrangementsansvarlig"}, {"id": "U2", "name": "Arrangement- og uteserveringskum U2 (Nord-Vest)", "cat": "kum", "catLabel": "Arrangement- og uteserveringskum", "color": "#2563eb", "x": -2.5, "z": -34.5, "circuit": "433.102.236", "loc": "Nord-vest sør for Kantsone 7", "cap": "2x 16A 1-fas (MAKS 10 kW samlet) + Vann/Avløp", "outlets": ["2x 16A 1-fas stikkontakt", "Vann- og avløpstilkobling + drikkerør", "Områdesikring: Sikrer Parasoll P4–P9"], "access": "Kum i torgdekke – ved utløst sikring i kum, kontakt Bydrift / Arrangementsansvarlig"}, {"id": "U3", "name": "Arrangement- og uteserveringskum U3 (Nord-Øst)", "cat": "kum", "catLabel": "Arrangement- og uteserveringskum", "color": "#2563eb", "x": 33.5, "z": -34.5, "circuit": "433.102.237", "loc": "Nord-øst sør for Kantsone 10", "cap": "2x 16A 1-fas (MAKS 10 kW samlet) + Vann/Avløp", "outlets": ["2x 16A 1-fas stikkontakt", "Vann- og avløpstilkobling + drikkerør", "Områdesikring: Sikrer Parasoll P10–P17"], "access": "Kum i torgdekke – ved utløst sikring i kum, kontakt Bydrift / Arrangementsansvarlig"}, {"id": "U4", "name": "Arrangement- og uteserveringskum U4 (Sommergården)", "cat": "kum", "catLabel": "Arrangement- og uteserveringskum", "color": "#2563eb", "x": 48.0, "z": -21.5, "circuit": "433.103.213", "loc": "Østre belte sør for Sommergården", "cap": "2x 16A 1-fas (MAKS 10 kW samlet) + Vann/Avløp", "outlets": ["2x 16A 1-fas stikkontakt", "Vann- og avløpstilkobling + drikkerør", "Områdesikring: Sikrer Parasoll P32–P35"], "access": "Kum i torgdekke – ved utløst sikring i kum, kontakt Bydrift / Arrangementsansvarlig"}, {"id": "U5", "name": "Arrangement- og uteserveringskum U5 (Sør-Øst)", "cat": "kum", "catLabel": "Arrangement- og uteserveringskum", "color": "#2563eb", "x": 32.5, "z": 38.5, "circuit": "433.103.236", "loc": "Sør-øst nord for Kantsone 17", "cap": "2x 16A 1-fas (MAKS 10 kW samlet) + Vann/Avløp", "outlets": ["2x 16A 1-fas stikkontakt", "Vann- og avløpstilkobling + drikkerør", "Områdesikring: Sikrer Parasoll P18–P25"], "access": "Kum i torgdekke – ved utløst sikring i kum, kontakt Bydrift / Arrangementsansvarlig"}, {"id": "SK-NORD", "name": "Sikringskum Nord (Kongens g. 18–16)", "cat": "kum", "catLabel": "Områdesikringskum parasoller", "color": "#14b8a6", "x": 19.0, "z": -51.5, "circuit": "433.102.238", "loc": "Mellom Parasoll P28 og P29 foran Kongens g. 18/16", "cap": "Områdesikring for Parasoll P26–P31", "outlets": ["Jordfeilautomater / områdesikring for Parasoll P26–P31"], "access": "Kun driftspersonell (Trondheim Bydrift)"}, {"id": "SK-SØ", "name": "Sikringskum SØ (Hornemansgården / Matzowg.)", "cat": "kum", "catLabel": "Områdesikringskum parasoller", "color": "#14b8a6", "x": 48.0, "z": 42.5, "circuit": "433.103.237", "loc": "Sør for Parasoll P38 ved Hornemansgården", "cap": "Områdesikring for Parasoll P36–P43", "outlets": ["Jordfeilautomater / områdesikring for Parasoll P36–P43"], "access": "Kun driftspersonell (Trondheim Bydrift)"}, {"id": "AK-1", "name": "Arrangementskum 1 (SV på torgflaten)", "cat": "kum", "catLabel": "Arrangementskum", "color": "#eab308", "x": -15.5, "z": 18.5, "circuit": "433.104.214", "loc": "SV-kvadrant nordøst for Torvscenen", "cap": "2x 16A 1-fas (MAKS 10 kW) + Vannuttak", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "Vannuttak for arrangement"], "access": "Avtales med Arrangementsansvarlig i Trondheim kommune"}, {"id": "AK-2", "name": "Arrangementskum 2 (Øst for Soluret)", "cat": "kum", "catLabel": "Arrangementskum", "color": "#eab308", "x": 15.2, "z": 0.5, "circuit": "433.104.211", "loc": "Rett øst for Soluret / Olav Tryggvason-monumentet", "cap": "2x 16A 1-fas + 1x 16A 3-fas (MAKS 3,6 kW på 1-fas kurs)", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "1x 16A 3-fas rundstift / CEE (400V)"], "access": "Avtales med Arrangementsansvarlig i Trondheim kommune"}, {"id": "MK-1", "name": "Miksekum 1 (Søndre møbleringsrad / Teleslynge 1)", "cat": "kum", "catLabel": "Miksekum (Lyd / Scene)", "color": "#f59e0b", "x": -11.5, "z": 37.5, "circuit": "433.101.263", "loc": "Nord for Kantsone 19 ved Teleslynge 1", "cap": "2x 16A 1-fas + Lyd/signal fra Torvscene + Teleslynge 1", "outlets": ["2x 16A 1-fas stikkontakt (230V)", "Tilkoblingskabler lyd/signal fra Torvscenen", "Tilkobling for Teleslynge 1 (300 m²)"], "access": "Avtales med Arrangementsansvarlig i Trondheim kommune"}, {"id": "MK-2", "name": "Miksekum 2 (SØ-kvadrant på 2xØ150mm trekkerør)", "cat": "kum", "catLabel": "Miksekum (63A / Teleslynge)", "color": "#f59e0b", "x": 14.5, "z": 18.5, "circuit": "433.101.108 (63A 3-fas)", "loc": "SØ-kvadrant nordvest for Parasoll P25", "cap": "1x 63A 3-fas + Teleslynge 1 & 2 + Kabelføringsvei", "outlets": ["1x 63A 3-fas CEE (400V)", "Utgang for Teleslynge 1 (300 m²) og Teleslynge 2 (70 m²)", "2x Ø150mm kabelføringsrør mot Powerlock UE001 / UE002"], "access": "Avtales med Arrangementsansvarlig i Trondheim kommune"}, {"id": "V1", "name": "Uttak for vann og avløp V1 (Kongens g. Vest)", "cat": "vann", "catLabel": "Vann- og avløpskum", "color": "#0284c7", "x": -45.5, "z": 6.5, "circuit": "Frostsikring (433.101.212)", "loc": "Kongens gate Vest", "cap": "Vann og avløp (oppvarmet kum)", "outlets": ["Tilkobling for vann og avløp", "Frostsikret med varmekabel"], "access": "Kun etter avtale med Trondheim Bydrift / Arrangementsansvarlig"}, {"id": "V2", "name": "Uttak for vann og avløp V2 (Munkegata Nord)", "cat": "vann", "catLabel": "Vann- og avløpskum", "color": "#0284c7", "x": -31.5, "z": -53.5, "circuit": "Frostsikring (433.102.213)", "loc": "Munkegata Nord ved Residence", "cap": "Vann og avløp (oppvarmet kum)", "outlets": ["Tilkobling for vann og avløp", "Frostsikret med varmekabel"], "access": "Kun etter avtale med Trondheim Bydrift / Arrangementsansvarlig"}, {"id": "V3", "name": "Uttak for vann og avløp V3 (Kongens g. Øst)", "cat": "vann", "catLabel": "Vann- og avløpskum", "color": "#0284c7", "x": 49.5, "z": 4.5, "circuit": "Frostsikring (433.103.214)", "loc": "Kongens gate Øst", "cap": "Vann og avløp (oppvarmet kum)", "outlets": ["Tilkobling for vann og avløp", "Frostsikret med varmekabel"], "access": "Kun etter avtale med Trondheim Bydrift / Arrangementsansvarlig"}, {"id": "V4", "name": "Uttak for vann og avløp V4 (Munkegata Sør)", "cat": "vann", "catLabel": "Vann- og avløpskum", "color": "#0284c7", "x": 22.5, "z": 53.5, "circuit": "Frostsikring (433.104.213)", "loc": "Munkegata Sør ved Matzowgården", "cap": "Vann og avløp (oppvarmet kum)", "outlets": ["Tilkobling for vann og avløp", "Frostsikret med varmekabel"], "access": "Kun etter avtale med Trondheim Bydrift / Arrangementsansvarlig"}, {"id": "Pu1", "name": "Styreskap for pullert Pu1 (Kongens g. Vest)", "cat": "vann", "catLabel": "Styreskap kjørepullerter", "color": "#16a34a", "x": -47.0, "z": -11.5, "circuit": "Pullertstyring", "loc": "Kongens gate Vest", "cap": "Teknisk styreskap (ikke utleieuttak)", "outlets": ["Styreskap for senkbare kjørepullerter (ingen publikumsuttak)"], "access": "Kun Trondheim Bydrift / utrykningsetat"}, {"id": "Pu2", "name": "Styreskap for pullert Pu2 (Munkegata Nord)", "cat": "vann", "catLabel": "Styreskap kjørepullerter", "color": "#16a34a", "x": -33.5, "z": -76.0, "circuit": "Pullertstyring", "loc": "Munkegata Nord", "cap": "Teknisk styreskap (ikke utleieuttak)", "outlets": ["Styreskap for senkbare kjørepullerter (ingen publikumsuttak)"], "access": "Kun Trondheim Bydrift / utrykningsetat"}, {"id": "Pu3", "name": "Styreskap for pullert Pu3 (Kongens g. Øst)", "cat": "vann", "catLabel": "Styreskap kjørepullerter", "color": "#16a34a", "x": 102.0, "z": -11.5, "circuit": "Pullertstyring", "loc": "Kongens gate Øst ved Nordre gate", "cap": "Teknisk styreskap (ikke utleieuttak)", "outlets": ["Styreskap for senkbare kjørepullerter (ingen publikumsuttak)"], "access": "Kun Trondheim Bydrift / utrykningsetat"}, {"id": "Pu4", "name": "Styreskap for pullert Pu4 (Munkegata Sør V)", "cat": "vann", "catLabel": "Styreskap kjørepullerter", "color": "#16a34a", "x": 2.5, "z": 78.0, "circuit": "Pullertstyring", "loc": "Munkegata Sør vestside", "cap": "Teknisk styreskap (ikke utleieuttak)", "outlets": ["Styreskap for senkbare kjørepullerter (ingen publikumsuttak)"], "access": "Kun Trondheim Bydrift / utrykningsetat"}, {"id": "Pu5", "name": "Styreskap for pullert Pu5 (Munkegata Sør Ø)", "cat": "vann", "catLabel": "Styreskap kjørepullerter", "color": "#16a34a", "x": 21.5, "z": 78.0, "circuit": "Pullertstyring", "loc": "Munkegata Sør østside", "cap": "Teknisk styreskap (ikke utleieuttak)", "outlets": ["Styreskap for senkbare kjørepullerter (ingen publikumsuttak)"], "access": "Kun Trondheim Bydrift / utrykningsetat"}, {"id": "Pu6", "name": "Styreskap for pullert Pu6 (Presidentveita)", "cat": "vann", "catLabel": "Styreskap kjørepullerter", "color": "#16a34a", "x": 50.5, "z": 49.5, "circuit": "Pullertstyring", "loc": "Presidentveita", "cap": "Teknisk styreskap (ikke utleieuttak)", "outlets": ["Styreskap for senkbare kjørepullerter (ingen publikumsuttak)"], "access": "Kun Trondheim Bydrift / utrykningsetat"}, {"id": "P1", "name": "Parasollfeste nr. 1 (Felt NV)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": -29.0, "z": -35.5, "circuit": "1x 16A (sikret i U1)", "loc": "Felt NV (Parasoll 1)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U1"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P2", "name": "Parasollfeste nr. 2 (Felt NV)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": -29.0, "z": -30.5, "circuit": "1x 16A (sikret i U1)", "loc": "Felt NV (Parasoll 2)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U1"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P3", "name": "Parasollfeste nr. 3 (Felt NV)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": -29.0, "z": -26.0, "circuit": "1x 16A (sikret i U1)", "loc": "Felt NV (Parasoll 3)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U1"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P4", "name": "Parasollfeste nr. 4 (Felt Nord-Vest)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": -2.0, "z": -31.5, "circuit": "1x 16A (sikret i U2)", "loc": "Felt Nord-Vest (Parasoll 4)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U2"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P5", "name": "Parasollfeste nr. 5 (Felt Nord-Vest)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 3.5, "z": -31.5, "circuit": "1x 16A (sikret i U2)", "loc": "Felt Nord-Vest (Parasoll 5)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U2"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P6", "name": "Parasollfeste nr. 6 (Felt Nord-Vest)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 9.0, "z": -31.5, "circuit": "1x 16A (sikret i U2)", "loc": "Felt Nord-Vest (Parasoll 6)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U2"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P7", "name": "Parasollfeste nr. 7 (Felt Nord-Vest)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": -2.0, "z": -25.0, "circuit": "1x 16A (sikret i U2)", "loc": "Felt Nord-Vest (Parasoll 7)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U2"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P8", "name": "Parasollfeste nr. 8 (Felt Nord-Vest)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 3.5, "z": -25.0, "circuit": "1x 16A (sikret i U2)", "loc": "Felt Nord-Vest (Parasoll 8)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U2"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P9", "name": "Parasollfeste nr. 9 (Felt Nord-Vest)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 9.0, "z": -25.0, "circuit": "1x 16A (sikret i U2)", "loc": "Felt Nord-Vest (Parasoll 9)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U2"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P10", "name": "Parasollfeste nr. 10 (Felt Nord-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 15.5, "z": -31.5, "circuit": "1x 16A (sikret i U3)", "loc": "Felt Nord-Øst (Parasoll 10)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P11!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U3", "VIKTIG: P10 og P11 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P11", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P11", "name": "Parasollfeste nr. 11 (Felt Nord-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 20.5, "z": -31.5, "circuit": "1x 16A (sikret i U3)", "loc": "Felt Nord-Øst (Parasoll 11)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P10!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U3", "VIKTIG: P11 og P10 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P10", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P12", "name": "Parasollfeste nr. 12 (Felt Nord-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 25.5, "z": -31.5, "circuit": "1x 16A (sikret i U3)", "loc": "Felt Nord-Øst (Parasoll 12)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U3"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P13", "name": "Parasollfeste nr. 13 (Felt Nord-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 30.5, "z": -31.5, "circuit": "1x 16A (sikret i U3)", "loc": "Felt Nord-Øst (Parasoll 13)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U3"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P14", "name": "Parasollfeste nr. 14 (Felt Nord-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 15.5, "z": -25.0, "circuit": "1x 16A (sikret i U3)", "loc": "Felt Nord-Øst (Parasoll 14)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U3"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P15", "name": "Parasollfeste nr. 15 (Felt Nord-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 20.5, "z": -25.0, "circuit": "1x 16A (sikret i U3)", "loc": "Felt Nord-Øst (Parasoll 15)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P16!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U3", "VIKTIG: P15 og P16 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P16", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P16", "name": "Parasollfeste nr. 16 (Felt Nord-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 25.5, "z": -25.0, "circuit": "1x 16A (sikret i U3)", "loc": "Felt Nord-Øst (Parasoll 16)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P15!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U3", "VIKTIG: P16 og P15 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P15", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P17", "name": "Parasollfeste nr. 17 (Felt Nord-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 30.5, "z": -25.0, "circuit": "1x 16A (sikret i U3)", "loc": "Felt Nord-Øst (Parasoll 17)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U3"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P25", "name": "Parasollfeste nr. 25 (Felt Sør-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 20.0, "z": 21.5, "circuit": "1x 16A (sikret i U5)", "loc": "Felt Sør-Øst (Parasoll 25)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U5"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P24", "name": "Parasollfeste nr. 24 (Felt Sør-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 20.0, "z": 26.5, "circuit": "1x 16A (sikret i U5)", "loc": "Felt Sør-Øst (Parasoll 24)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P23!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U5", "VIKTIG: P24 og P23 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P23", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P23", "name": "Parasollfeste nr. 23 (Felt Sør-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 20.0, "z": 31.5, "circuit": "1x 16A (sikret i U5)", "loc": "Felt Sør-Øst (Parasoll 23)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P24!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U5", "VIKTIG: P23 og P24 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P24", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P22", "name": "Parasollfeste nr. 22 (Felt Sør-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 20.0, "z": 36.5, "circuit": "1x 16A (sikret i U5)", "loc": "Felt Sør-Øst (Parasoll 22)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U5"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P21", "name": "Parasollfeste nr. 21 (Felt Sør-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 29.0, "z": 21.5, "circuit": "1x 16A (sikret i U5)", "loc": "Felt Sør-Øst (Parasoll 21)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U5"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P20", "name": "Parasollfeste nr. 20 (Felt Sør-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 29.0, "z": 26.5, "circuit": "1x 16A (sikret i U5)", "loc": "Felt Sør-Øst (Parasoll 20)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U5"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P19", "name": "Parasollfeste nr. 19 (Felt Sør-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 29.0, "z": 31.5, "circuit": "1x 16A (sikret i U5)", "loc": "Felt Sør-Øst (Parasoll 19)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P18!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U5", "VIKTIG: P19 og P18 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P18", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P18", "name": "Parasollfeste nr. 18 (Felt Sør-Øst)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 29.0, "z": 36.5, "circuit": "1x 16A (sikret i U5)", "loc": "Felt Sør-Øst (Parasoll 18)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P19!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U5", "VIKTIG: P18 og P19 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P19", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P26", "name": "Parasollfeste nr. 26 (Kongens g. 18–16)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 2.0, "z": -50.5, "circuit": "1x 16A (sikret i SK-NORD)", "loc": "Kongens g. 18–16 (Parasoll 26)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P27!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: SK-NORD", "VIKTIG: P26 og P27 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P27", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P27", "name": "Parasollfeste nr. 27 (Kongens g. 18–16)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 7.5, "z": -50.5, "circuit": "1x 16A (sikret i SK-NORD)", "loc": "Kongens g. 18–16 (Parasoll 27)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P26!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: SK-NORD", "VIKTIG: P27 og P26 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P26", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P28", "name": "Parasollfeste nr. 28 (Kongens g. 18–16)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 13.0, "z": -50.5, "circuit": "1x 16A (sikret i SK-NORD)", "loc": "Kongens g. 18–16 (Parasoll 28)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: SK-NORD"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P29", "name": "Parasollfeste nr. 29 (Kongens g. 18–16)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 24.5, "z": -50.5, "circuit": "1x 16A (sikret i SK-NORD)", "loc": "Kongens g. 18–16 (Parasoll 29)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P30!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: SK-NORD", "VIKTIG: P29 og P30 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P30", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P30", "name": "Parasollfeste nr. 30 (Kongens g. 18–16)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 30.0, "z": -50.5, "circuit": "1x 16A (sikret i SK-NORD)", "loc": "Kongens g. 18–16 (Parasoll 30)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P29!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: SK-NORD", "VIKTIG: P30 og P29 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P29", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P31", "name": "Parasollfeste nr. 31 (Kongens g. 18–16)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 35.5, "z": -50.5, "circuit": "1x 16A (sikret i SK-NORD)", "loc": "Kongens g. 18–16 (Parasoll 31)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: SK-NORD"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P32", "name": "Parasollfeste nr. 32 (Sommergården)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 48.5, "z": -25.5, "circuit": "1x 16A (sikret i U4)", "loc": "Sommergården (Parasoll 32)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P33!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U4", "VIKTIG: P32 og P33 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P33", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P33", "name": "Parasollfeste nr. 33 (Sommergården)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 48.5, "z": -30.5, "circuit": "1x 16A (sikret i U4)", "loc": "Sommergården (Parasoll 33)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P32!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U4", "VIKTIG: P33 og P32 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P32", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P34", "name": "Parasollfeste nr. 34 (Sommergården)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 48.5, "z": -35.5, "circuit": "1x 16A (sikret i U4)", "loc": "Sommergården (Parasoll 34)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U4"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P35", "name": "Parasollfeste nr. 35 (Sommergården)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 48.5, "z": -40.5, "circuit": "1x 16A (sikret i U4)", "loc": "Sommergården (Parasoll 35)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: U4"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P36", "name": "Parasollfeste nr. 36 (Hornemansgården)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 48.5, "z": 29.5, "circuit": "1x 16A (sikret i SK-SØ)", "loc": "Hornemansgården (Parasoll 36)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P37!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: SK-SØ", "VIKTIG: P36 og P37 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P37", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P37", "name": "Parasollfeste nr. 37 (Hornemansgården)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 48.5, "z": 34.5, "circuit": "1x 16A (sikret i SK-SØ)", "loc": "Hornemansgården (Parasoll 37)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P36!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: SK-SØ", "VIKTIG: P37 og P36 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P36", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P38", "name": "Parasollfeste nr. 38 (Hornemansgården)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 48.5, "z": 39.5, "circuit": "1x 16A (sikret i SK-SØ)", "loc": "Hornemansgården (Parasoll 38)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: SK-SØ"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P39", "name": "Parasollfeste nr. 39 (Matzowgården)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 25.0, "z": 54.0, "circuit": "1x 16A (sikret i SK-SØ)", "loc": "Matzowgården (Parasoll 39)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: SK-SØ"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P40", "name": "Parasollfeste nr. 40 (Matzowgården)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 31.0, "z": 53.0, "circuit": "1x 16A (sikret i SK-SØ)", "loc": "Matzowgården (Parasoll 40)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: SK-SØ"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P41", "name": "Parasollfeste nr. 41 (Matzowgården)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 24.0, "z": 59.5, "circuit": "1x 16A (sikret i SK-SØ)", "loc": "Matzowgården (Parasoll 41)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P42!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: SK-SØ", "VIKTIG: P41 og P42 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P42", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P42", "name": "Parasollfeste nr. 42 (Matzowgården)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 24.0, "z": 64.5, "circuit": "1x 16A (sikret i SK-SØ)", "loc": "Matzowgården (Parasoll 42)", "cap": "1x 16A 1-fas – OBS: Deler maks 3,6 kW (3600 W) med P41!", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: SK-SØ", "VIKTIG: P42 og P41 deler samme 16A sikring (maks 3 600 W samlet for begge)!"], "sharedWith": "P41", "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}, {"id": "P43", "name": "Parasollfeste nr. 43 (Matzowgården)", "cat": "parasol", "catLabel": "Parasollfeste med strømuttak", "color": "#ea580c", "x": 24.0, "z": 69.5, "circuit": "1x 16A (sikret i SK-SØ)", "loc": "Matzowgården (Parasoll 43)", "cap": "1x 16A 1-fas (MAKS 3,6 kW / 3600 W)", "outlets": ["1x 16A 1-fas stikkontakt i parasollhylse (230V)", "Områdesikret i kum: SK-SØ"], "sharedWith": null, "access": "Uteservering / leieavtale – beskyttelseslokk skal lukkes etter bruk"}];
+    var OBJ_MAP = {};
+    OBJECTS.forEach(function (o) { OBJ_MAP[o.id.toLowerCase()] = o; });
 
-      function readRequestedObject() {
-        try {
-          var sp = new URLSearchParams(window.location.search);
-          var raw = sp.get('obj') || sp.get('id') || sp.get('skap') || '';
-          if (!raw && window.location.hash) {
-            var h = window.location.hash.replace(/^#/, '');
-            var hm = h.match(/(?:^|[?&])(?:obj|id|skap)=([^&]+)/i);
-            raw = hm ? decodeURIComponent(hm[1]) : decodeURIComponent(h);
-          }
-          return String(raw || '').trim().replace(/[^a-zA-Z0-9._ÆØÅæøå -]/g, '').slice(0, 32);
-        } catch (_) {
-          return '';
+    var SHARED_PARASOL_PAIRS = [[10,11],[15,16],[18,19],[23,24],[26,27],[29,30],[32,33],[36,37],[41,42]];
+
+    var activeId = 'AK-2';
+    var activeCat = 'all';
+    var searchQ = '';
+    var gpsPos = null;
+    var gpsWatch = null;
+
+    // Kart-viewBox tilstand
+    var vb = { x: -95, y: -92, w: 210, h: 185 };
+
+    function parseUrlObj() {
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        var raw = sp.get('obj') || sp.get('id') || sp.get('skap') || '';
+        if (!raw && window.location.hash) {
+          var h = window.location.hash.replace(/^#/, '');
+          var m = h.match(/(?:^|[?&])(?:obj|id|skap)=([^&]+)/i);
+          raw = m ? decodeURIComponent(m[1]) : decodeURIComponent(h);
         }
+        return String(raw || '').trim();
+      } catch (_) { return ''; }
+    }
+
+    function isRestrictedInternalId(rawId) {
+      return /^(432\.|433\.|434\.|520\.|OS001|TS-744|TR-|KULVERT|ROMSJAKT|NTE-)/i.test(rawId || '');
+    }
+
+    function selectObject(idStr, zoomOnMap) {
+      var clean = String(idStr || '').trim();
+      var warnBox = document.getElementById('ui-warn-box');
+      document.getElementById('report-panel').classList.remove('open');
+      document.getElementById('report-ok').style.display = 'none';
+
+      if (clean && isRestrictedInternalId(clean)) {
+        activeId = clean.toUpperCase();
+        document.getElementById('ui-id').textContent = activeId;
+        document.getElementById('ui-id').style.background = '#dc2626';
+        document.getElementById('ui-cat').textContent = 'Teknisk kulvert / Internt anlegg';
+        document.getElementById('ui-name').textContent = 'Internt fordelingsskap (' + activeId + ')';
+        document.getElementById('ui-loc').textContent = '🔒 Kun adgang for autorisert personell (FSE / FEK)';
+        document.getElementById('ui-cap').textContent = 'Kun fagpersonell';
+        document.getElementById('ui-circuit').textContent = 'Skjult i offentlig visning';
+        document.getElementById('ui-outlets').innerHTML = '<li>Tekniske kursfortegnelser, enlinjeskjema og I-tegninger krever innlogging i kommunens interne 3D-portal.</li>';
+        document.getElementById('ui-access').textContent = '';
+        warnBox.style.display = 'block';
+        warnBox.innerHTML = '<strong>🔒 Begrenset tilgang:</strong> Dette skapet tilhører teknisk hovedinfrastruktur under Torvet. Ansatte og godkjente driftspartnere åpner skapet via knappen <em>Intern 3D-portal</em> nederst.';
+        renderMap();
+        return;
       }
 
-      var objId = readRequestedObject();
-      var baseExec = normalizeExecUrl(APPS_SCRIPT_EXEC_URL);
-      var targetUrl = objId
-        ? (baseExec + '?obj=' + encodeURIComponent(objId))
-        : baseExec;
+      var found = OBJ_MAP[clean.toLowerCase()] || OBJ_MAP['ak-2'] || OBJECTS[0];
+      activeId = found.id;
+      document.title = found.id + ' – Torvet i Trondheim | Trondheim kommune';
 
-      var badgeEl = document.getElementById('obj-badge');
-      var titleEl = document.getElementById('splash-title');
-      if (objId) {
-        badgeEl.textContent = objId;
-        titleEl.textContent = 'Åpner skapkort for ' + objId + '...';
-        document.title = 'Skap ' + objId + ' – Torvet i Trondheim | Trondheim kommune';
+      try {
+        var newUrl = window.location.pathname + '?obj=' + encodeURIComponent(found.id);
+        window.history.replaceState(null, '', newUrl);
+      } catch (_) {}
+
+      document.getElementById('ui-id').textContent = found.id;
+      document.getElementById('ui-id').style.background = found.color || '#0284c7';
+      document.getElementById('ui-cat').textContent = found.catLabel;
+      document.getElementById('ui-name').textContent = found.name;
+      document.getElementById('ui-loc').textContent = '📍 ' + found.loc;
+      document.getElementById('ui-cap').textContent = found.cap;
+      document.getElementById('ui-circuit').textContent = found.circuit;
+      document.getElementById('btn-rep-id').textContent = found.id;
+
+      var ul = document.getElementById('ui-outlets');
+      ul.innerHTML = (found.outlets || []).map(function (li) {
+        return '<li>' + li + '</li>';
+      }).join('');
+      document.getElementById('ui-access').innerHTML = '<strong>Tilgang:</strong> ' + (found.access || '');
+
+      // Spesialvarsel for delte parasollpar eller Powerlock
+      if (found.sharedWith) {
+        warnBox.style.display = 'block';
+        warnBox.innerHTML = '<strong>⚠️ OBS – Delt 16A kurs (maks 3 600 W samlet):</strong> ' + found.id + ' deler sikring med naboparasoll <strong>' + found.sharedWith + '</strong>. Dersom du bruker 2 000 W her, kan ' + found.sharedWith + ' maksimalt belaste 1 600 W.';
+      } else if (found.id === 'UE001' || found.id === 'UE002') {
+        warnBox.style.display = 'block';
+        warnBox.innerHTML = '<strong>⚡ Høyeffektsuttak (FEK § 5–10):</strong> Kun kvalifisert elektrovakt utpekt av Trondheim kommune har lov til å koble til/fra og spenningssette Powerlock (maks 250 kW).';
       } else {
-        badgeEl.textContent = 'TORVET 3D';
-        titleEl.textContent = 'Laster 3D-kart for Torvet...';
+        warnBox.style.display = 'none';
       }
 
-      var fbLink = document.getElementById('fallback-link');
-      fbLink.href = targetUrl;
+      var rules = [
+        'Kun godkjent, jordet og feilfritt utendørs utstyr/skjøteledning (min. 16A gummikabel) tillates tilkoblet.',
+        'Uttak på Torvet skal <strong>aldri</strong> brukes til lading av elbil eller el-kjøretøy.',
+        'Før kabler gjennom kabelluke – skapdør og kumlokk skal alltid holdes lukket og låst under bruk.'
+      ];
+      document.getElementById('ui-rules').innerHTML = rules.map(function (r) { return '<li>' + r + '</li>'; }).join('');
 
-      // Bygg fullskjermsramme uten Google-cookies (credentialless hindrer /u/1/-feilen i Chrome!)
-      var frame = document.createElement('iframe');
-      frame.id = 'app-frame';
-      frame.setAttribute('credentialless', '');
-      frame.setAttribute('referrerpolicy', 'no-referrer');
-      frame.setAttribute('allow', 'geolocation; camera; clipboard-write; fullscreen');
-      frame.title = document.title;
-
-      var splashEl = document.getElementById('splash');
-      var dismissed = false;
-      function hideSplash() {
-        if (dismissed) return;
-        dismissed = true;
-        splashEl.classList.add('hidden');
+      if (zoomOnMap) {
+        vb = { x: found.x - 34, y: found.z - 32, w: 68, h: 64 };
       }
+      updateGpsBanner();
+      renderMap();
+    }
 
-      frame.addEventListener('load', function () {
-        setTimeout(hideSplash, 280);
+    // =========================================================================
+    // TEGN INTERAKTIVT 2D-KART OVER TORVET (SVG)
+    // =========================================================================
+    function renderMap() {
+      var svg = document.getElementById('torvet-svg');
+      svg.setAttribute('viewBox', vb.x.toFixed(1) + ' ' + vb.y.toFixed(1) + ' ' + vb.w.toFixed(1) + ' ' + vb.h.toFixed(1));
+
+      var q = searchQ.trim().toLowerCase();
+      var parts = [];
+
+      // Bakgrunn / Gateløp & Torgflate
+      parts.push('<rect x="-160" y="-150" width="340" height="300" fill="#dfe6ee"/>');
+      // Kvartaler rundt Torvet
+      var bldgs = [
+        [-78, -62, 36.5, 39.5, 'Residence'],
+        [-1.8, -78, 45.8, 23.6, 'Kongens g. 18–16'],
+        [53.0, -55, 36.0, 31.6, 'Sommergården'],
+        [52.5, 14.3, 37.0, 33.2, 'Hornemansgården'],
+        [26.0, 55.5, 40.0, 32.0, 'Matzowgården'],
+        [-48.0, 54.5, 46.0, 26.0, 'Forenedebygget'],
+        [-84.0, 15.5, 35.5, 62.0, 'Trondheim Torg']
+      ];
+      bldgs.forEach(function (b) {
+        parts.push('<rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" rx="1.5" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.5"/>');
+        parts.push('<text x="' + (b[0] + b[2]/2) + '" y="' + (b[1] + b[3]/2) + '" font-size="3.1" font-weight="700" fill="#475569" text-anchor="middle" dominant-baseline="middle">' + b[4] + '</text>');
       });
 
-      // Sikkerhetsnett: vis reservelenke etter 4 sek og slipp gjennom visningen etter 5 sek
-      setTimeout(function () {
-        if (!dismissed) document.getElementById('fallback-box').style.display = 'block';
-      }, 4000);
-      setTimeout(hideSplash, 5200);
+      // Ytre & indre torgflate i granitt
+      parts.push('<rect x="-37.2" y="-44.6" width="80.8" height="92.8" fill="#f1f5f9" stroke="#64748b" stroke-width="0.6"/>');
+      parts.push('<rect x="-31.0" y="-38.0" width="68.0" height="79.6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.35"/>');
 
-      frame.src = targetUrl;
-      document.body.appendChild(frame);
+      // Kompassrose / Soluret + Olav Tryggvason (0,0)
+      parts.push('<circle cx="0" cy="0" r="13.5" fill="#cbd5e1" fill-opacity="0.45" stroke="#64748b" stroke-width="0.4" stroke-dasharray="1.2,1"/>');
+      parts.push('<circle cx="0" cy="0" r="4.8" fill="#bae6fd" stroke="#0284c7" stroke-width="0.5"/>');
+      parts.push('<circle cx="0" cy="0" r="1.4" fill="#1e293b"/>');
+      parts.push('<text x="0" y="7.8" font-size="2.5" font-weight="700" fill="#334155" text-anchor="middle">Soluret</text>');
+
+      // Torvscenen (-29.5, +23.5)
+      parts.push('<circle cx="-29.5" cy="23.5" r="6.75" fill="#f8fafc" stroke="#475569" stroke-width="0.6"/>');
+      parts.push('<text x="-29.5" y="23.8" font-size="2.5" font-weight="700" fill="#1e293b" text-anchor="middle">Torvscenen</text>');
+
+      // Gatenavn
+      parts.push('<text x="-63" y="-2" font-size="2.7" font-weight="700" fill="#64748b" text-anchor="middle">KONGENS GATE V</text>');
+      parts.push('<text x="72" y="-3" font-size="2.7" font-weight="700" fill="#64748b" text-anchor="middle">KONGENS GATE Ø</text>');
+      parts.push('<text x="-20" y="-56" font-size="2.7" font-weight="700" fill="#64748b" text-anchor="middle">MUNKEGATA N</text>');
+      parts.push('<text x="13" y="61" font-size="2.7" font-weight="700" fill="#64748b" text-anchor="middle">MUNKEGATA S</text>');
+
+      // Røde ovale ringer rundt delte parasollpar (3,6 kW)
+      if (activeCat === 'all' || activeCat === 'parasol') {
+        SHARED_PARASOL_PAIRS.forEach(function (pair) {
+          var p1 = OBJ_MAP['p' + pair[0]], p2 = OBJ_MAP['p' + pair[1]];
+          if (!p1 || !p2) return;
+          var cx = (p1.x + p2.x) / 2, cz = (p1.z + p2.z) / 2;
+          var rx = Math.abs(p1.x - p2.x) / 2 + 1.6;
+          var ry = Math.abs(p1.z - p2.z) / 2 + 1.6;
+          parts.push('<ellipse cx="' + cx + '" cy="' + cz + '" rx="' + rx + '" ry="' + ry + '" fill="none" stroke="#dc2626" stroke-width="0.45" stroke-dasharray="1,0.8"/>');
+        });
+      }
+
+      // Tegn alle uttakspunkter
+      var selObj = OBJ_MAP[String(activeId).toLowerCase()] || null;
+
+      OBJECTS.forEach(function (o) {
+        var matchCat = (activeCat === 'all' || o.cat === activeCat);
+        var matchQ = !q || (o.id + ' ' + o.name + ' ' + o.loc + ' ' + o.cap).toLowerCase().indexOf(q) !== -1;
+        var isSel = selObj && selObj.id === o.id;
+        if (!isSel && (!matchCat || !matchQ)) return;
+
+        var r = o.cat === 'parasol' ? 1.25 : (o.cat === 'powerlock' ? 2.1 : 1.75);
+        if (isSel) {
+          parts.push('<circle class="sel-pulse" cx="' + o.x + '" cy="' + o.z + '" r="4.5" fill="none" stroke="#0284c7" stroke-width="0.9"/>');
+          parts.push('<circle cx="' + o.x + '" cy="' + o.z + '" r="' + (r + 1.1) + '" fill="#0284c7" fill-opacity="0.24"/>');
+        }
+        parts.push(
+          '<g class="map-pt" data-id="' + o.id + '" style="cursor:pointer;">' +
+            '<circle cx="' + o.x + '" cy="' + o.z + '" r="' + (r + 1.4) + '" fill="transparent"/>' +
+            '<circle cx="' + o.x + '" cy="' + o.z + '" r="' + (isSel ? r + 0.55 : r) + '" fill="' + o.color + '" stroke="#ffffff" stroke-width="' + (isSel ? '0.7' : '0.42') + '"/>' +
+          '</g>'
+        );
+
+        var showLabel = isSel || o.cat !== 'parasol' || vb.w < 95 || activeCat === 'parasol' || !!q;
+        if (showLabel) {
+          var fs = isSel ? 3.1 : (o.cat === 'parasol' ? 2.0 : 2.35);
+          parts.push(
+            '<text x="' + o.x + '" y="' + (o.z - r - 0.8) + '" font-size="' + fs + '" font-family="monospace" font-weight="800" fill="' + (isSel ? '#0f172a' : '#1e293b') + '" stroke="#ffffff" stroke-width="0.7" paint-order="stroke" text-anchor="middle" style="pointer-events:none;">' + o.id + '</text>'
+          );
+        }
+      });
+
+      // GPS-markør hvis aktiv
+      if (gpsPos && Math.hypot(gpsPos.x, gpsPos.z) < 220) {
+        parts.push('<circle cx="' + gpsPos.x.toFixed(1) + '" cy="' + gpsPos.z.toFixed(1) + '" r="3.4" fill="#0284c7" fill-opacity="0.25"/>');
+        parts.push('<circle cx="' + gpsPos.x.toFixed(1) + '" cy="' + gpsPos.z.toFixed(1) + '" r="1.6" fill="#0284c7" stroke="#ffffff" stroke-width="0.6"/>');
+      }
+
+      svg.innerHTML = parts.join('');
+      svg.querySelectorAll('.map-pt').forEach(function (el) {
+        el.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var id = el.getAttribute('data-id');
+          selectObject(id, false);
+          if (window.innerWidth < 840) {
+            document.getElementById('skap-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+    }
+
+    // Enkel panorering på SVG-kartet
+    (function setupMapPanZoom() {
+      var stage = document.getElementById('map-stage');
+      var dragging = false, sx = 0, sy = 0, startVb = null;
+
+      stage.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('.z-btn') || e.target.closest('.map-pt')) return;
+        dragging = true;
+        sx = e.clientX; sy = e.clientY;
+        startVb = { x: vb.x, y: vb.y, w: vb.w, h: vb.h };
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (!dragging || !startVb) return;
+        var rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var dx = ((e.clientX - sx) / rect.width) * startVb.w;
+        var dy = ((e.clientY - sy) / rect.height) * startVb.h;
+        vb.x = Math.max(-140, Math.min(80, startVb.x - dx));
+        vb.y = Math.max(-130, Math.min(75, startVb.y - dy));
+        document.getElementById('torvet-svg').setAttribute('viewBox', vb.x.toFixed(1) + ' ' + vb.y.toFixed(1) + ' ' + vb.w.toFixed(1) + ' ' + vb.h.toFixed(1));
+      });
+      window.addEventListener('pointerup', function () { dragging = false; });
+
+      function zoomBy(factor) {
+        var cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2;
+        vb.w = Math.max(28, Math.min(230, vb.w / factor));
+        vb.h = Math.max(26, Math.min(210, vb.h / factor));
+        vb.x = cx - vb.w / 2;
+        vb.y = cy - vb.h / 2;
+        renderMap();
+      }
+      document.getElementById('z-in').onclick = function () { zoomBy(1.4); };
+      document.getElementById('z-out').onclick = function () { zoomBy(1 / 1.4); };
+      document.getElementById('z-reset').onclick = function () {
+        vb = { x: -95, y: -92, w: 210, h: 185 };
+        renderMap();
+      };
+      document.getElementById('btn-center-sel').onclick = function () {
+        var o = OBJ_MAP[String(activeId).toLowerCase()];
+        if (o) {
+          vb = { x: o.x - 30, y: o.z - 28, w: 60, h: 56 };
+          renderMap();
+        }
+      };
     })();
+
+    // Søk & kategorifilter
+    document.getElementById('map-search').addEventListener('input', function (e) {
+      searchQ = e.target.value;
+      var exact = OBJ_MAP[searchQ.trim().toLowerCase()];
+      if (exact) selectObject(exact.id, true);
+      else renderMap();
+    });
+
+    document.querySelectorAll('#cat-chips .chip').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeCat = btn.getAttribute('data-cat');
+        document.querySelectorAll('#cat-chips .chip').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        renderMap();
+      });
+    });
+
+    // =========================================================================
+    // GPS AVSTAND PÅ TORVET
+    // =========================================================================
+    function latLonToTorvetXZ(lat, lon) {
+      var dNorth = (lat - 63.430515) * 111475;
+      var dEast  = (lon - 10.395055) * 49850;
+      var th = (12.65 * Math.PI) / 180;
+      var mx = dEast * Math.cos(th) + dNorth * Math.sin(th);
+      var mn = -dEast * Math.sin(th) + dNorth * Math.cos(th);
+      return { x: mx, z: -mn };
+    }
+
+    function updateGpsBanner() {
+      var el = document.getElementById('ui-gps-dist');
+      var o = OBJ_MAP[String(activeId).toLowerCase()];
+      if (!gpsPos || !o) {
+        el.style.display = 'none';
+        return;
+      }
+      var dx = o.x - gpsPos.x, dz = o.z - gpsPos.z;
+      var dist = Math.hypot(dx, dz);
+      var dirs = ['nord', 'nordøst', 'øst', 'sørøst', 'sør', 'sørvest', 'vest', 'nordvest'];
+      var brg = (Math.atan2(dx, -dz) * 180 / Math.PI + 360) % 360;
+      el.style.display = 'block';
+      el.textContent = '📍 Din avstand til ' + o.id + ': ' + dist.toFixed(1) + ' meter (mot ' + dirs[Math.round(brg / 45) % 8] + ')';
+    }
+
+    document.getElementById('btn-gps').addEventListener('click', function (ev) {
+      var btn = ev.currentTarget;
+      if (!navigator.geolocation) {
+        alert('Nettleseren støtter ikke GPS.');
+        return;
+      }
+      if (gpsWatch !== null) {
+        navigator.geolocation.clearWatch(gpsWatch);
+        gpsWatch = null; gpsPos = null;
+        btn.classList.remove('active');
+        updateGpsBanner();
+        renderMap();
+        return;
+      }
+      btn.classList.add('active');
+      gpsWatch = navigator.geolocation.watchPosition(function (pos) {
+        gpsPos = latLonToTorvetXZ(pos.coords.latitude, pos.coords.longitude);
+        updateGpsBanner();
+        renderMap();
+      }, function (err) {
+        btn.classList.remove('active');
+        gpsWatch = null;
+        alert('Kunne ikke hente GPS: ' + err.message);
+      }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 });
+    });
+
+    // =========================================================================
+    // FEILMELDING MED AUTOMATISK SKY-FORSØK + GARANTERT E-POST / KOPI-FALLBACK
+    // =========================================================================
+    var photoInput = document.getElementById('rep-photo');
+    photoInput.addEventListener('change', function () {
+      var f = photoInput.files && photoInput.files[0];
+      document.getElementById('rep-photo-lbl').textContent = f ? ('Valgt: ' + f.name) : '';
+    });
+
+    document.getElementById('btn-toggle-report').addEventListener('click', function () {
+      document.getElementById('report-panel').classList.toggle('open');
+    });
+
+    function compressPhoto(file) {
+      return new Promise(function (resolve) {
+        if (!file) return resolve(null);
+        var r = new FileReader();
+        r.onload = function () {
+          var im = new Image();
+          im.onload = function () {
+            var w = im.naturalWidth || 800, h = im.naturalHeight || 600, m = 900;
+            if (w > m || h > m) {
+              if (w >= h) { h = Math.round(h * m / w); w = m; }
+              else { w = Math.round(w * m / h); h = m; }
+            }
+            var c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(im, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', 0.76));
+          };
+          im.onerror = function () { resolve(null); };
+          im.src = r.result;
+        };
+        r.onerror = function () { resolve(null); };
+        r.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('btn-send-report').addEventListener('click', async function (ev) {
+      var desc = document.getElementById('rep-desc').value.trim();
+      var who = document.getElementById('rep-who').value.trim();
+      if (!desc) {
+        alert('Beskriv kort hva som er feil på ' + activeId + '.');
+        document.getElementById('rep-desc').focus();
+        return;
+      }
+      if (!who) {
+        alert('Skriv inn navn, bod eller telefonnummer slik at Bydrift kan kontakte deg ved behov.');
+        document.getElementById('rep-who').focus();
+        return;
+      }
+
+      var btn = ev.currentTarget;
+      btn.disabled = true;
+      btn.textContent = 'Sender feilmelding...';
+
+      var o = OBJ_MAP[String(activeId).toLowerCase()] || { id: activeId, name: activeId, loc: 'Torvet', circuit: '-' };
+      var imgs = [];
+      if (photoInput.files && photoInput.files[0]) {
+        var b64 = await compressPhoto(photoInput.files[0]);
+        if (b64) imgs.push({ id: 'QRIMG-' + Date.now(), name: photoInput.files[0].name, dataUrl: b64, pins: [] });
+      }
+
+      var nowStr = new Date().toLocaleString('no-NO');
+      var payload = {
+        action: 'syncDeviation',
+        payload: {
+          deviation: {
+            id: 'AVV-QR-' + String(Date.now()).slice(-6),
+            compId: o.id,
+            compName: o.name,
+            circuit: o.circuit,
+            sourceRoutine: 'QR-skapkort (GitHub Pages)',
+            title: desc,
+            hazardDesc: desc,
+            reporter: who,
+            status: 'open',
+            createdAt: new Date().toISOString(),
+            images: imgs
+          }
+        }
+      };
+
+      var cloudOk = false;
+      try {
+        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 5000);
+        var res = await fetch(APPS_SCRIPT_EXEC_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        clearTimeout(t);
+        var json = await res.json();
+        if (json && json.ok) cloudOk = true;
+      } catch (_) {
+        cloudOk = false;
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Send feilmelding';
+      document.getElementById('report-panel').classList.remove('open');
+
+      var okBox = document.getElementById('report-ok');
+      okBox.style.display = 'block';
+
+      var subject = '[Torvet Feilmelding] Skap/punkt ' + o.id + ' – ' + o.loc;
+      var mailBody =
+        'Feilmelding fra QR-kode på Torvet i Trondheim:\n\n' +
+        '• Punkt / Skap: ' + o.id + ' (' + o.name + ')\n' +
+        '• Plassering: ' + o.loc + '\n' +
+        '• Kurs / Tilførsel: ' + o.circuit + '\n' +
+        '• Tidspunkt: ' + nowStr + '\n' +
+        '• Innmeldt av: ' + who + '\n\n' +
+        'Beskrivelse av feil:\n' + desc;
+      var mailtoHref = 'mailto:' + FALLBACK_ALERT_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(mailBody);
+
+      if (cloudOk) {
+        okBox.innerHTML = '<strong>✓ Takk! Feilmeldingen på ' + o.id + ' er registrert direkte i avviksloggen hos Trondheim kommune / Bydrift.</strong>';
+      } else {
+        okBox.innerHTML =
+          '<strong>Feilmelding klargjort for ' + o.id + ':</strong><br/>' +
+          'Trykk på knappen under for å sende meldingen direkte med e-postappen på telefonen:<br/>' +
+          '<a href="' + mailtoHref + '" class="btn-primary btn-danger" style="margin-top:8px;text-decoration:none;">✉️ Send ferdig utfylt e-post til Bydrift</a>';
+      }
+    });
+
+    // =========================================================================
+    // INNEBYGD QR-SKANNER I NETTLESEREN
+    // =========================================================================
+    var qrModal = document.getElementById('qr-modal');
+    var qrStream = null;
+    function stopScanner() {
+      if (qrStream) {
+        qrStream.getTracks().forEach(function (t) { t.stop(); });
+        qrStream = null;
+      }
+      qrModal.classList.remove('open');
+    }
+    document.getElementById('qr-close').onclick = stopScanner;
+
+    document.getElementById('btn-scan').onclick = async function () {
+      if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        var typed = prompt('Skriv inn skap-/punkt-ID fra etiketten (f.eks. AK-2, M19, D3, P23):', activeId);
+        if (typed) selectObject(typed, true);
+        return;
+      }
+      qrModal.classList.add('open');
+      try {
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        var vid = document.getElementById('qr-video');
+        vid.srcObject = qrStream;
+        var det = new window.BarcodeDetector({ formats: ['qr_code'] });
+        var loop = async function () {
+          if (!qrStream) return;
+          try {
+            if (vid.readyState >= 2) {
+              var codes = await det.detect(vid);
+              if (codes && codes.length && codes[0].rawValue) {
+                var raw = codes[0].rawValue;
+                stopScanner();
+                var m = raw.match(/[?&#](?:obj|id|skap)=([^&#]+)/i);
+                selectObject(m ? decodeURIComponent(m[1]) : raw, true);
+                return;
+              }
+            }
+          } catch (_) {}
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      } catch (_) {
+        stopScanner();
+        var fallback = prompt('Skriv inn skap-/punkt-ID (f.eks. AK-2, M19, D3):', activeId);
+        if (fallback) selectObject(fallback, true);
+      }
+    };
+
+    // Oppstart: les ?obj= fra QR-lenken!
+    var initial = parseUrlObj();
+    if (initial) {
+      selectObject(initial, true);
+    } else {
+      selectObject('AK-2', false);
+    }
+  })();
   </script>
 </body>
 </html>
