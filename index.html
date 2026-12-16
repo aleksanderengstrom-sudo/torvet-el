@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Torvet i Trondheim – Teknisk Infrastruktur &amp; Skapkort</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: #f8fafc;
+    }
+    #app-frame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #edf1f5;
+      z-index: 1;
+    }
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      transition: opacity 0.32s ease, visibility 0.32s ease;
+    }
+    #splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .card {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 18px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    .logo {
+      height: 36px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 14px auto;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: #0284c7;
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 8px;
+    }
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 6px 0;
+    }
+    .sub {
+      font-size: 12.5px;
+      color: #475569;
+      margin: 0 0 16px 0;
+      line-height: 1.4;
+    }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      margin: 0 auto;
+      border: 3px solid #e2e8f0;
+      border-top-color: #0284c7;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    .fallback {
+      margin-top: 14px;
+      display: none;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .fallback a {
+      color: #0284c7;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <div class="card">
+      <img class="logo" src="data:image/png;base64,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" alt="Trondheim kommune – Tråanten tjïelte" />
+      <div id="obj-badge" class="badge">TORVET</div>
+      <h1 id="splash-title" class="title">Åpner teknisk skapkort...</h1>
+      <p class="sub">Torvet i Trondheim – El-fordelinger, brukerveiledning og feilmelding</p>
+      <div class="spinner" aria-label="Laster"></div>
+      <div id="fallback-box" class="fallback">
+        Tar det lang tid? <a id="fallback-link" href="#" rel="noreferrer">Åpne direkte her</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // KONFIGURASJON: Oppdater KUN denne adressen ved evt. ny Apps Script-URL.
+      // Fysiske QR-etiketter på Torvet trenger da ALDRI å skrives ut på nytt!
+      // =======================================================================
+      var APPS_SCRIPT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbzkl6ncKyXJOK57PkU5iCfRexLK9Tqomy5QSaNV6ckIGdAkNd79lH2fGsJHogE6Ic5nMg/exec';
+
+      function normalizeExecUrl(raw) {
+        return String(raw || '')
+          .trim()
+          .replace(/\/a\/macros\/[^/]+\/s\//, '/macros/s/')
+          .replace(/\/a\/[^/]+\/macros\/s\//, '/macros/s/')
+          .replace(/\/macros\/u\/\d+\/s\//, '/macros/s/')
+          .replace(/[?#].*$/, '');
+      }
+
+      function readRequestedObject() {
+        try {
+          var sp = new URLSearchParams(window.location.search);
+          var raw = sp.get('obj') || sp.get('id') || sp.get('skap') || '';
+          if (!raw && window.location.hash) {
+            var h = window.location.hash.replace(/^#/, '');
+            var hm = h.match(/(?:^|[?&])(?:obj|id|skap)=([^&]+)/i);
+            raw = hm ? decodeURIComponent(hm[1]) : decodeURIComponent(h);
+          }
+          return String(raw || '').trim().replace(/[^a-zA-Z0-9._ÆØÅæøå -]/g, '').slice(0, 32);
+        } catch (_) {
+          return '';
+        }
+      }
+
+      var objId = readRequestedObject();
+      var baseExec = normalizeExecUrl(APPS_SCRIPT_EXEC_URL);
+      var targetUrl = objId
+        ? (baseExec + '?obj=' + encodeURIComponent(objId))
+        : baseExec;
+
+      var badgeEl = document.getElementById('obj-badge');
+      var titleEl = document.getElementById('splash-title');
+      if (objId) {
+        badgeEl.textContent = objId;
+        titleEl.textContent = 'Åpner skapkort for ' + objId + '...';
+        document.title = 'Skap ' + objId + ' – Torvet i Trondheim | Trondheim kommune';
+      } else {
+        badgeEl.textContent = 'TORVET 3D';
+        titleEl.textContent = 'Laster 3D-kart for Torvet...';
+      }
+
+      var fbLink = document.getElementById('fallback-link');
+      fbLink.href = targetUrl;
+
+      // Bygg fullskjermsramme uten Google-cookies (credentialless hindrer /u/1/-feilen i Chrome!)
+      var frame = document.createElement('iframe');
+      frame.id = 'app-frame';
+      frame.setAttribute('credentialless', '');
+      frame.setAttribute('referrerpolicy', 'no-referrer');
+      frame.setAttribute('allow', 'geolocation; camera; clipboard-write; fullscreen');
+      frame.title = document.title;
+
+      var splashEl = document.getElementById('splash');
+      var dismissed = false;
+      function hideSplash() {
+        if (dismissed) return;
+        dismissed = true;
+        splashEl.classList.add('hidden');
+      }
+
+      frame.addEventListener('load', function () {
+        setTimeout(hideSplash, 280);
+      });
+
+      // Sikkerhetsnett: vis reservelenke etter 4 sek og slipp gjennom visningen etter 5 sek
+      setTimeout(function () {
+        if (!dismissed) document.getElementById('fallback-box').style.display = 'block';
+      }, 4000);
+      setTimeout(hideSplash, 5200);
+
+      frame.src = targetUrl;
+      document.body.appendChild(frame);
+    })();
+  </script>
+</body>
+</html>
